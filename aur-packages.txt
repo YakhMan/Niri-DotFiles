@@ -1,0 +1,1 @@
+ttf-cascadia-mono-nerd ttf-nerd-fonts-symbols  ttf-jetbrains-mono-nerd bibata-material-cursor-theme wallpick cava
