@@ -86,7 +86,7 @@ and thats it!
 
 ## Preview:
 <p align="center">
-  <img src="/preview/preview1" width="100%" />
+  <img src="/preview/preview1.png" width="100%" />
   <img src="/preview/preview2.png" width="100%" />
   <img src="/preview/lockscreen.png" width="100%" />
   <img src="/preview/wallpaper.png" width="100%" />
