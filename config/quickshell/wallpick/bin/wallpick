@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SELF="$(realpath "${BASH_SOURCE[0]}")"
+WALLPICK_DIR="${WALLPICK_DIR:-$(cd "$(dirname "$SELF")/.." && pwd)}"
+export WALLPICK_DIR
+source "$WALLPICK_DIR/scripts/env.sh"
+
+ROOT="$WALLPICK_DIR/qs/shell.qml"
+APPLY="$WALLPICK_DIR/scripts/apply.sh"
+VERSION=$(cat "$WALLPICK_DIR/VERSION" 2>/dev/null || echo dev)
+BACKENDS="auto hyprpaper awww swww swaybg caelestia command"
+
+if [[ -t 1 ]]; then
+    C_PINK=$'\e[38;2;238;138;217m'
+    C_LILAC=$'\e[38;2;186;158;255m'
+    C_GREEN=$'\e[38;2;139;233;168m'
+    C_RED=$'\e[38;2;255;120;120m'
+    C_YEL=$'\e[38;2;255;214;140m'
+    C_DIM=$'\e[2m'
+    C_BOLD=$'\e[1m'
+    C_RESET=$'\e[0m'
+else
+    C_PINK=; C_LILAC=; C_GREEN=; C_RED=; C_YEL=; C_DIM=; C_BOLD=; C_RESET=
+fi
+
+header() {
+    local title="wallpick · $1"
+    local line
+    line=$(printf '─%.0s' $(seq 1 $(( ${#title} + 4 ))))
+    printf '\n %s╭%s╮\n │  %s%s%s%s  │\n ╰%s╯%s\n\n' "$C_PINK" "$line" "$C_BOLD" "$title" "$C_RESET" "$C_PINK" "$line" "$C_RESET"
+}
+step() { printf ' %s●%s %s\n' "$C_LILAC" "$C_RESET" "$1"; }
+ok()   { printf ' %s✔%s %s\n' "$C_GREEN" "$C_RESET" "$1"; }
+warn() { printf ' %s!%s %s\n' "$C_YEL" "$C_RESET" "$1"; }
+note() { printf '   %s%s%s\n' "$C_DIM" "$1" "$C_RESET"; }
+fail() { printf ' %s✘ %s%s\n' "$C_RED" "$1" "$C_RESET" >&2; }
+kv()   { printf '   %s%-12s%s %s\n' "$C_DIM" "$1" "$C_RESET" "$2"; }
+die()  { fail "$1"; exit 1; }
+tick() { if command -v "$1" >/dev/null 2>&1; then printf '%s✔%s %s' "$C_GREEN" "$C_RESET" "$1"; else printf '%s✘%s %s' "$C_RED" "$C_RESET" "$1"; fi; }
+
+ensure_config() {
+    mkdir -p "$(dirname "$WALLPICK_CONFIG")"
+    [ -f "$WALLPICK_CONFIG" ] || printf '{}\n' > "$WALLPICK_CONFIG"
+}
+
+cfg_get() {
+    jq -r --arg k "$1" '.[$k] // empty' "$WALLPICK_CONFIG" 2>/dev/null || true
+}
+
+cfg_set() {
+    ensure_config
+    jq --arg k "$1" --arg v "$2" '.[$k] = $v' "$WALLPICK_CONFIG" > "$WALLPICK_CONFIG.tmp" && mv -f "$WALLPICK_CONFIG.tmp" "$WALLPICK_CONFIG"
+}
+
+cfg_set_json() {
+    ensure_config
+    jq --arg k "$1" --argjson v "$2" '.[$k] = $v' "$WALLPICK_CONFIG" > "$WALLPICK_CONFIG.tmp" && mv -f "$WALLPICK_CONFIG.tmp" "$WALLPICK_CONFIG"
+}
+
+picker_running() {
+    qs list --all 2>/dev/null | grep -qF -- "$ROOT"
+}
+
+wallpaper_dir() {
+    local d
+    d=$(cfg_get wallpaperDir)
+    d=${d:-~/Pictures/Wallpapers}
+    printf '%s' "${d/#\~/$HOME}"
+}
+
+cmd_toggle() {
+    if qs kill -p "$ROOT" >/dev/null 2>&1; then
+        exit 0
+    fi
+    exec qs -p "$ROOT" -n -d
+}
+
+cmd_set() {
+    [ $# -ge 1 ] || die "usage: wallpick set <file> [screen]"
+    local path=$1 screen=${2:-all} mime backend
+    [ -f "$path" ] || die "no such file: $path"
+    path=$(realpath -- "$path")
+    mime=$(file -b --mime-type -- "$path")
+    case "$mime" in image/*|video/*) ;; *) die "$path is $mime, not an image or video" ;; esac
+    header set
+    step "applying $(basename -- "$path") on $screen"
+    backend=$(bash "$APPLY" set "$path" "$screen")
+    ok "done via ${C_BOLD}$backend${C_RESET}"
+    echo
+}
+
+cmd_restore() {
+    bash "$APPLY" restore
+}
+
+cmd_backend() {
+    header backend
+    if [ $# -eq 0 ]; then
+        kv configured "$(cfg_get backend | sed 's/^$/auto/')"
+        kv detected "$(bash "$APPLY" detect 2>/dev/null || echo "${C_RED}none${C_RESET}")"
+        local tpl
+        tpl=$(cfg_get command)
+        [ -n "$tpl" ] && kv command "$tpl"
+        echo
+        note "choose one of: $BACKENDS"
+        echo
+        return
+    fi
+    local b=$1
+    case " $BACKENDS " in *" $b "*) ;; *) die "unknown backend '$b', choose one of: $BACKENDS" ;; esac
+    cfg_set backend "$b"
+    ok "backend set to ${C_BOLD}$b${C_RESET}"
+    if [ "$b" = command ] && [ -z "$(cfg_get command)" ]; then
+        echo
+        note 'template placeholders: {path} {screen} {transition}'
+        note 'example: swww img --outputs {screen} {path}'
+        read -rp "   command: " tpl
+        [ -n "$tpl" ] && cfg_set command "$tpl" && ok "command saved"
+    fi
+    echo
+}
+
+cmd_dir() {
+    header dir
+    if [ $# -eq 0 ]; then
+        local d
+        d=$(wallpaper_dir)
+        kv directory "$d"
+        kv wallpapers "$(count_wallpapers "$d")"
+        echo
+        return
+    fi
+    local d=${1/#\~/$HOME}
+    if [ ! -d "$d" ]; then
+        read -rp "   $d does not exist, create it? [Y/n] " a
+        [[ ${a:-Y} =~ ^[Yy]$ ]] || die "aborted"
+        mkdir -p "$d"
+    fi
+    d=$(realpath -- "$d")
+    cfg_set wallpaperDir "$d"
+    ok "wallpaper directory set to $d ($(count_wallpapers "$d") wallpapers)"
+    echo
+}
+
+count_wallpapers() {
+    find "$1" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' \) 2>/dev/null | wc -l
+}
+
+cmd_status() {
+    header status
+    if picker_running; then kv picker "${C_GREEN}open${C_RESET}"; else kv picker "closed"; fi
+    local d
+    d=$(wallpaper_dir)
+    kv directory "$d ${C_DIM}($(count_wallpapers "$d") wallpapers)${C_RESET}"
+    kv backend "$(cfg_get backend | sed 's/^$/auto/') ${C_DIM}detected: $(bash "$APPLY" detect 2>/dev/null || echo none)${C_RESET}"
+    if [ -f "$WALLPICK_STATE/current.json" ]; then
+        jq -r '.screens | to_entries[] | "\(.key)\t\(.value)"' "$WALLPICK_STATE/current.json" | while IFS=$'\t' read -r mon path; do
+            kv "current $mon" "$(basename -- "$path")"
+        done
+    else
+        kv current "${C_DIM}nothing applied yet${C_RESET}"
+    fi
+    echo
+    printf '   %sdeps%s         ' "$C_DIM" "$C_RESET"; for b in qs jq file flock; do tick "$b"; printf '  '; done; echo
+    printf '   %soptional%s     ' "$C_DIM" "$C_RESET"; for b in ffmpeg hyprpaper awww swww swaybg caelestia; do tick "$b"; printf '  '; done; echo
+    echo
+    kv install "$WALLPICK_DIR"
+    kv config "$WALLPICK_CONFIG"
+    kv version "$VERSION"
+    echo
+}
+
+cmd_help() {
+    header help
+    printf '   %swallpick%s %s[command]%s\n\n' "$C_BOLD" "$C_RESET" "$C_LILAC" "$C_RESET"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "" "$C_RESET" "open or close the picker"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "set <file> [screen]" "$C_RESET" "apply a wallpaper directly"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "restore" "$C_RESET" "re-apply the last wallpaper, for autostart"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "backend [name]" "$C_RESET" "show or set the wallpaper backend"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "dir [path]" "$C_RESET" "show or set the wallpaper directory"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "status" "$C_RESET" "what is running, configured and installed"
+    printf '   %s%-22s%s %s\n' "$C_PINK" "help" "$C_RESET" "this"
+    echo
+    note "backends: $BACKENDS"
+    note "config: $WALLPICK_CONFIG"
+    echo
+}
+
+case "${1:-}" in
+    "")            cmd_toggle ;;
+    toggle)        cmd_toggle ;;
+    set)           shift; cmd_set "$@" ;;
+    restore)       cmd_restore ;;
+    backend)       shift; cmd_backend "$@" ;;
+    dir)           shift; cmd_dir "$@" ;;
+    status)        cmd_status ;;
+    help|-h|--help) cmd_help ;;
+    -V|--version)  printf 'wallpick %s\n' "$VERSION" ;;
+    *) fail "unknown command: $1"; cmd_help; exit 1 ;;
+esac

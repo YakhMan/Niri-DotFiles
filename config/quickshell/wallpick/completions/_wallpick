@@ -1,0 +1,24 @@
+#compdef wallpick
+
+_wallpick() {
+    local -a commands
+    commands=(
+        'set:apply a wallpaper directly'
+        'restore:re-apply the last wallpaper'
+        'backend:show or set the wallpaper backend'
+        'dir:show or set the wallpaper directory'
+        'status:what is running and configured'
+        'help:show help'
+    )
+    if (( CURRENT == 2 )); then
+        _describe 'command' commands
+        return
+    fi
+    case $words[2] in
+        set) (( CURRENT == 3 )) && _files || _values 'screen' all ;;
+        backend) _values 'backend' auto hyprpaper awww swww swaybg caelestia command ;;
+        dir) _directories ;;
+    esac
+}
+
+_wallpick "$@"
