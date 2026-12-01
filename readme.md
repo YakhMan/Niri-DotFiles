@@ -5,11 +5,8 @@ My custom Dot-files using quickshell and niri.
 *please read the whole readme file and the install script* 
 
 
-> ## 🔴 THIS ONLY WORKS ON ARCH BASED DISTROS 🔴 
-> ### This setup is built for **Arch Linux AND Arch-based distros** and is **not** compatible with any  other distros.
 
-> ## ⚠️ Not beginner-friendly 
-> This is my personal config, shared with you, It can have bugs and unfinished bits, and I try as much as possible to add new features to this so i'll be happy to hear your ideas or solutions for this project :D.
+> This is my personal config, shared with you, It can have bugs and unfinished bits, and I try as much as possible to add new features to this so i'll be happy to hear your ideas or bug reports for this project :D.
 
 ## Features
 
@@ -19,11 +16,11 @@ most of the things here are created in one single quickshell config so there isn
 for important shortcuts you can press `Super + Shift + /`.
 
 
-- **Bar**: including a fully custom app launcher, cpu & memory monitor widgets, workspaces show as small     circles up to 10 visible circles at the same time, clock and date, a widget for connection info            (disappears after a period of inactivity)
+- **Bar**: including a fully custom app launcher, cpu & memory monitor widgets, workspaces show as small circles up to 10 visible circles at the same time, clock and date, a widget for connection info (disappears after a period of inactivity)
 
 - **Notifications**: nothing much just customized for looks
 
-- **Volume**: a tiny square with the ability to change the speaker volume with scrolling and a  custom       panel including microphone and speaker volumes (also disappears after a period of inactivity)
+- **Volume**: a tiny bar with the ability to change the speaker volume with scrolling and a custom panel including microphone and speaker volumes that appears by clicking on the button related to sound or hovering middle-right side of the screen
 
 - **Lock screen**: blurred wallpaper with a clock at the center 
 
@@ -32,6 +29,8 @@ for important shortcuts you can press `Super + Shift + /`.
 - **task bar**: a little hidden island at the bottom of screen with opened app icons 
 
 - **wallpaper manager**: a wallpaper manager using wallpick (synced with blurred wallpaper of lockscreen) 
+
+- **dynamic theme**: a dynamic color for shell and some apps based of your wallpaper using matugen
 
 
 ## Important shortcuts
@@ -42,7 +41,7 @@ for important shortcuts you can press `Super + Shift + /`.
 
 - **Kitty**: `Super + T`
 
-- **Nautilus file manager**: `Super + G`
+- **Dolphin filemanager**: `Super + G`
 
 - **Default browser**: `Super + B`
   (u should config it manually in niri if its not brave)
@@ -53,15 +52,14 @@ for important shortcuts you can press `Super + Shift + /`.
 
 - **Wallpaper manager**: `F7`
 
-- **ShortCuts list**: `Super + Shift + /`
+- **Shortcuts list**: `Super + Shift + /`
+
+- **Launcher**: `Super + Space`
 
 
 ## Also included
 
 Configs for fish, kitty, fastfetch and etc.
-
-
-btw the keyrings don't unlock when u disable the greeter and use the lockscreen instead so i just made them unlock by default if you got any issue or solve for it i'd be happy to hear about it!
 
 ## Installation
 
@@ -76,9 +74,11 @@ and thats it!
 
 ## Thanks to:
 
-- [Quickshell](https://quickshell.org/) — the toolkit that makes this whole shell possible
+- [Quickshell](https://quickshell.org/) — the main toolkit
 
 - [Wallpick](https://github.com/iamanuclearwarhead/wallpick) — the wallpaper manager
+
+- [AyushKr2003's niri-caelestia-shell](https://github.com/AyushKr2003/niri-caelestia-shell) — for some inspiration
   
 - and my 17y.o system that is finally stable in arch lol
 
@@ -86,9 +86,8 @@ and thats it!
 
 ## Preview:
 <p align="center">
-  <img src="/preview/desktop.png" width="100%" />
+  <img src="/preview/preview1" width="100%" />
+  <img src="/preview/preview2.png" width="100%" />
   <img src="/preview/lockscreen.png" width="100%" />
-  <img src="/preview/networkwidget.png" width="100%" />
-  <img src="/preview/soundwidget.png" width="100%" />
-  <img src="/preview/poweroptions.png" width="100%" />
+  <img src="/preview/wallpaper.png" width="100%" />
 </p>
