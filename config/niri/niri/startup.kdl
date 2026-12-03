@@ -1,7 +1,0 @@
-spawn-sh-at-startup "qs -c yakhman"
-spawn-at-startup "systemctl" "--user" "start" "plasma-polkit-agent"
-spawn-at-startup "xwayland-satellite"
-spawn-at-startup "mako"
-
-spawn-at-startup "awww-daemon"
-
