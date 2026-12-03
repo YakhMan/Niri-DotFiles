@@ -32,6 +32,8 @@ for important shortcuts you can press `Super + Shift + /`.
 
 - **dynamic theme**: a dynamic color for shell and some apps based of your wallpaper using matugen
 
+- **notification history / Clip board**: a small panel located at bottom-right corner of screen opened via hovering on the very end of screen containing two lists one for notification history and the other used as Clipboard history
+
 
 ## Important shortcuts
 
@@ -55,6 +57,8 @@ for important shortcuts you can press `Super + Shift + /`.
 - **Shortcuts list**: `Super + Shift + /`
 
 - **Launcher**: `Super + Space`
+
+- **Notification history / Clipboard**: `menu`
 
 
 ## Also included
