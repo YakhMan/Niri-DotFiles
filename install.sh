@@ -26,7 +26,7 @@ fi
 
 if [ -n "$HELPER" ]; then
     echo "  - AUR helper detected ($HELPER). Installing packages..."
-    $HELPER -S --needed niri quickshell awww kitty fish mako hyprlock dolphin gvfs gvfs-mtp jq networkmanager pipewire wireplumber xdg-desktop-portal-gtk xwayland-satellite fastfetch polkit-kde-agent playerctl brightnessctl python btop matugen gtk4 gtk3 ttf-cascadia-mono-nerd ttf-nerd-fonts-symbols ttf-jetbrains-mono-nerd bibata-material-cursor-theme wallpick cava pavucontrol
+    $HELPER -S --needed niri quickshell awww kitty fish mako hyprlock dolphin gvfs gvfs-mtp jq networkmanager pipewire wireplumber xdg-desktop-portal-gtk xwayland-satellite fastfetch polkit-kde-agent playerctl brightnessctl python btop matugen gtk4 gtk3 ttf-cascadia-mono-nerd ttf-nerd-fonts-symbols ttf-jetbrains-mono-nerd bibata-material-cursor-theme wallpick cava pavucontrol wl-clipboard cliphist
 else
     echo "  - No AUR helper found. Installing official Arch packages via pacman..."
     sudo pacman -S --needed niri quickshell awww kitty fish mako hyprlock dolphin gvfs gvfs-mtp jq networkmanager pipewire wireplumber xdg-desktop-portal-gtk xwayland-satellite fastfetch polkit-kde-agent playerctl brightnessctl python btop matugen gtk4 gtk3
