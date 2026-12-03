@@ -1,0 +1,23 @@
+/-output "eDP-1" {
+    
+   
+    mode "1920x1080@120.030"
+
+   
+    scale 2
+
+ 
+    transform "normal"
+
+    
+    position x=1280 y=0
+}
+
+output "VGA-1" {
+    mode "1280x1024@60.020"
+
+    scale 1.0
+
+    transform "normal"
+    position x=0 y=0
+}
