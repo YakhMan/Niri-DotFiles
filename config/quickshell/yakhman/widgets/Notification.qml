@@ -17,9 +17,7 @@ Item {
 
     property int popupHeight: 350
 
-    // ==========================================
-    // IPC TOGGLE
-    // ==========================================
+
 
     function togglePanel() {
         if (isOpen && isLockedOpen) {
@@ -38,9 +36,7 @@ Item {
         isOpen = false
     }
 
-    // ==========================================
-    // ANIMATION CONTROL
-    // ==========================================
+
 
     onIsOpenChanged: {
         if (isOpen) {
@@ -89,9 +85,7 @@ Item {
         }
     }
 
-    // ==========================================
-    // CLOSE TIMER
-    // ==========================================
+
 
     Timer {
         id: closeTimer
@@ -108,9 +102,7 @@ Item {
         }
     }
 
-    // ==========================================
-    // PROCESSES
-    // ==========================================
+
 
     Process {
         id: makoHistoryProcess
@@ -205,9 +197,7 @@ Item {
         cliphistProcess.running = true
     }
 
-    // ==========================================
-    // ANCHOR WINDOW
-    // ==========================================
+
 
     PanelWindow {
         id: anchorWindow
@@ -243,9 +233,6 @@ Item {
             }
         }
 
-        // ==========================================
-        // POPUP WINDOW
-        // ==========================================
 
         PopupWindow {
             id: notificationPopup
@@ -284,9 +271,6 @@ Item {
                     }
                 }
 
-                // ==========================================
-                // ANIMATED CONTENT
-                // ==========================================
 
                 Item {
                     id: animatedContent
@@ -314,9 +298,6 @@ Item {
 
                             spacing: 12
 
-                            // ==================================
-                            // NOTIFICATIONS
-                            // ==================================
 
                             Rectangle {
                                 Layout.fillWidth: true
@@ -362,7 +343,7 @@ Item {
                                             color: Theme.surface_variant
 
                                             border.width: 1
-                                            border.color: Theme.primary
+                                            border.color: Theme.border
 
                                             MouseArea {
                                                 anchors.fill: parent
@@ -428,9 +409,7 @@ Item {
                                 }
                             }
 
-                            // ==================================
-                            // CLIPBOARD
-                            // ==================================
+
 
                             Rectangle {
                                 Layout.fillWidth: true
@@ -506,6 +485,8 @@ Item {
                                             radius: 6
 
                                             color: Theme.surface_variant
+                                            border.width: 1
+                                            border.color: Theme.border
 
                                             Text {
                                                 anchors.fill: parent
