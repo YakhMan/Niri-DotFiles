@@ -22,7 +22,7 @@ binds {
     Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
     Mod+Shift+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
     Mod+Shift+WheelScrollUp cooldown-ms=150 { move-column-to-workspace-up; }
-    Menu { spawn "qs" "-c" "yakhman" "ipc" "--any-display" "call" "notifPanel" "toggle"; }
+    Menu hotkey-overlay-title="Notification history / Clip board" { spawn "qs" "-c" "yakhman" "ipc" "--any-display" "call" "notifPanel" "toggle"; }
     Mod+Ctrl+WheelScrollDown { move-column-right; }
     Mod+Ctrl+WheelScrollUp  { move-column-left; }
     Shift+WheelScrollDown      { focus-column-right; }
@@ -118,5 +118,5 @@ binds {
     F7 hotkey-overlay-title="spawn wallpick" { spawn "qs" "-c" "wallpick/qs"; }
     Mod+G { spawn "dolphin"; }
     Mod+B { spawn "brave"; }
-    Ctrl+Shift+Escape { spawn "btop"; }
+    Ctrl+Shift+Escape hotkey-overlay-title="Btop" { spawn-sh "command -v btop && kitty -1 fish -c btop"; }
 }
